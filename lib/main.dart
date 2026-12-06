@@ -32,10 +32,6 @@ class MyApp extends StatelessWidget {
           create: (BuildContext context) => SeedsCubit()..getSeedsData(),
         ),
         BlocProvider(
-          create: (BuildContext context) =>
-              SignInCubit()..signInModel.data!.accessToken,
-        ),
-        BlocProvider(
           create: (BuildContext context) => ToolsCubit()..getToolsData(),
         ),
         BlocProvider(

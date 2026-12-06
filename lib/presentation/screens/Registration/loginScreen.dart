@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:la_vie/Shared/Network/Local/cash_helper.dart';
-import '../../../Shared/Cubit/cubit.dart';
-import '../../../Shared/Cubit/states.dart';
+import 'package:la_vie/core/di/injection.dart';
+import 'package:la_vie/features/auth/presentation/cubit/auth_form_state.dart';
+import 'package:la_vie/features/auth/presentation/cubit/sign_in_cubit.dart';
+import '../../Components/navigation_bar.dart';
 import 'components.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -13,9 +14,20 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignInCubit(),
-      child: BlocConsumer<SignInCubit, SignInStates>(
-        listener: (context, state) => () {},
+      create: (context) => SignInCubit(Injection.signIn),
+      child: BlocConsumer<SignInCubit, AuthFormState>(
+        listener: (context, state) {
+          if (state.status == FormStatus.success) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const BottomBar()),
+            );
+          } else if (state.status == FormStatus.failure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.errorMessage ?? 'Login failed')),
+            );
+          }
+        },
         builder: (context, state) => Scaffold(
           body: SingleChildScrollView(
             child: Padding(
@@ -57,15 +69,14 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(
                       height: 64,
                     ),
-                    state is LoginLoadingState
+                    state.isLoading
                         ? const Center(child: CircularProgressIndicator())
                         : ElevatedButton(
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                SignInCubit.get(context).userSignIn(context,
+                                context.read<SignInCubit>().submit(
                                     email: emailController!.text,
                                     password: passwordController!.text);
-                                CashHelper.put(key: 'Login', value: true);
                               }
                               /* "email": "me1573@gmail.com",
                                  "password": "MmEe@15920"*/

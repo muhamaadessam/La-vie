@@ -6,4 +6,3 @@ const String plants='plants/';
 const String products='products';
 const String USER='user/';
 const String forums='forums';
-String ACCESS_TOKEN = '';

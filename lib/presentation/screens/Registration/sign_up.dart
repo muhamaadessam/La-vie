@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../Shared/Cubit/cubit.dart';
-import '../../../Shared/Cubit/states.dart';
-import '../../../Shared/Network/Local/cash_helper.dart';
+import 'package:la_vie/core/di/injection.dart';
+import 'package:la_vie/features/auth/presentation/cubit/auth_form_state.dart';
+import 'package:la_vie/features/auth/presentation/cubit/sign_up_cubit.dart';
+import '../../Components/navigation_bar.dart';
 import 'components.dart';
 
 class SignUpScreen extends StatelessWidget {
@@ -18,9 +19,20 @@ class SignUpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignUpCubit(),
-      child: BlocConsumer<SignUpCubit, SignUpStates>(
-        listener: (context, state) => () {},
+      create: (context) => SignUpCubit(Injection.signUp),
+      child: BlocConsumer<SignUpCubit, AuthFormState>(
+        listener: (context, state) {
+          if (state.status == FormStatus.success) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const BottomBar()),
+            );
+          } else if (state.status == FormStatus.failure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.errorMessage ?? 'Sign up failed')),
+            );
+          }
+        },
         builder: (context, state) => Scaffold(
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -116,17 +128,16 @@ class SignUpScreen extends StatelessWidget {
                     const SizedBox(
                       height: 32,
                     ),
-                    state is LoginLoadingState
+                    state.isLoading
                         ? const Center(child: CircularProgressIndicator())
                         : ElevatedButton(
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                SignUpCubit.get(context).userSignUp(context,
+                                context.read<SignUpCubit>().submit(
                                     firstName: firstNameController!.text,
                                     lastName: lastNameController!.text,
                                     email: emailController!.text,
                                     password: passwordController!.text);
-                                CashHelper.put(key: 'Login', value: true);
                               }
                             },
                             child: const SizedBox(
