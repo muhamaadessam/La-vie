@@ -5,7 +5,7 @@ import 'package:la_vie/Shared/Constant/images.dart';
 import 'package:la_vie/Shared/Constant/text.dart';
 import 'package:la_vie/Shared/Cubit/cubit.dart';
 import 'package:la_vie/Shared/Cubit/states.dart';
-import 'package:la_vie/Shared/Network/Local/cash_helper.dart';
+import 'package:la_vie/core/di/injection.dart';
 import 'package:la_vie/presentation/screens/Profile/background_profile.dart';
 import 'package:la_vie/presentation/screens/Profile/components.dart';
 
@@ -180,7 +180,7 @@ class ProfileScreen extends StatelessWidget {
                                             ),
                                             ElevatedButton(
                                               onPressed: () {
-                                                CashHelper.put(key: 'Login', value: false);
+                                                Injection.tokenStorage.clear();
                                                 Navigator.pushReplacement(
                                                   context,
                                                   MaterialPageRoute(

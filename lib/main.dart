@@ -13,7 +13,6 @@ void main() {
   Bloc.observer = MyBlocObserver();
   DioHelper.init();
   CashHelper.init();
-  CashHelper.put(key: 'Login',value: true);
   runApp(const MyApp());
 }
 
@@ -30,10 +29,6 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (BuildContext context) => SeedsCubit()..getSeedsData(),
-        ),
-        BlocProvider(
-          create: (BuildContext context) =>
-              SignInCubit()..signInModel.data!.accessToken,
         ),
         BlocProvider(
           create: (BuildContext context) => ToolsCubit()..getToolsData(),

@@ -18,14 +18,10 @@ import '../../Models/plantsModel.dart';
 import '../../Models/product_model.dart';
 import '../../Models/toolsModel.dart';
 import '../../Models/user_model.dart';
-import '../../presentation/Components/navigation_bar.dart';
 import '../../presentation/screens/HomeScreen/home_screen.dart';
 import '../../presentation/screens/ProductScreen/productScreen.dart';
 import '../../presentation/screens/Profile/profile_screen.dart';
 import '../../presentation/screens/QRCodeScreen/qr_code_screen.dart';
-import 'package:la_vie/Models/signup_model.dart';
-import 'package:la_vie/Models/signin_model.dart';
-import 'package:la_vie/Shared/Network/Local/cash_helper.dart';
 import 'dart:io';
 import '../Constant/colors.dart';
 import '../Constant/text.dart';
@@ -181,92 +177,6 @@ class AppCubit extends Cubit<AppState> {
       });
     } else {}
     //emit(AppChangeBottomNavBarState());
-  }
-}
-
-class SignInCubit extends Cubit<SignInStates> {
-  SignInCubit() : super(LoginInitialState());
-
-  static SignInCubit get(context) => BlocProvider.of(context);
-  SignInModel signInModel = SignInModel();
-
-  void userSignIn(
-    context, {
-    required String email,
-    required String password,
-  }) {
-    emit(LoginLoadingState());
-    DioHelper.postData(
-      endPoint: auth,
-      method: 'signin',
-      data: {
-        "password": password,
-        "email": email,
-      },
-    ).then((value) {
-      signInModel = SignInModel.fromJson(value.data);
-      print(signInModel.data!.accessToken!.toString());
-      CashHelper.put(
-          key: 'accessToken', value: signInModel.data!.accessToken!.toString());
-      CashHelper.put(
-          key: 'refreshToken',
-          value: signInModel.data!.refreshToken!.toString());
-      ACCESS_TOKEN = signInModel.data!.accessToken!.toString();
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BottomBar(),
-        ),
-      );
-      emit(LoginSuccessState());
-    }).catchError(
-      (error) {
-        emit(LoginErrorState());
-        print('SignIn error : ${error.toString()}');
-      },
-    );
-  }
-}
-
-class SignUpCubit extends Cubit<SignUpStates> {
-  SignUpCubit() : super(SignUpInitialState());
-
-  static SignUpCubit get(context) => BlocProvider.of(context);
-  SignUpModel signUpModel = SignUpModel();
-
-  void userSignUp(
-    context, {
-    required String firstName,
-    required String lastName,
-    required String email,
-    required String password,
-  }) {
-    emit(SignUpLoadingState());
-    DioHelper.postData(
-      endPoint: auth,
-      method: 'signup',
-      data: {
-        "firstName": firstName,
-        "lastName": lastName,
-        "email": email,
-        "password": password
-      },
-    ).then((value) {
-      //print(value.data);
-      signUpModel = SignUpModel.fromJson(value.data);
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BottomBar(),
-        ),
-      );
-      emit(SignUpSuccessState());
-    }).catchError(
-      (error) {
-        emit(SignUpErrorState());
-        print('SignUP error : $error');
-      },
-    );
   }
 }
 

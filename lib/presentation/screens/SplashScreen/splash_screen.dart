@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:la_vie/presentation/screens/Registration/registrationScreen.dart';
-import '../../../Shared/Network/Local/cash_helper.dart';
+import 'package:la_vie/core/di/injection.dart';
 import '../../Components/navigation_bar.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -16,7 +16,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // TODO: implement initState
     super.initState();
     Future.delayed(const Duration(seconds: 3)).then((value) {
-      !CashHelper.get(key: 'Login')
+      !Injection.tokenStorage.hasSession
           ? Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (context) => const RegistrationScreen(),
