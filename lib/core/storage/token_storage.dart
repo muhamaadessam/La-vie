@@ -10,11 +10,19 @@ class TokenStorage {
 
   String? get accessToken => CashHelper.get(key: _accessTokenKey) as String?;
 
+  /// Whether a user has signed in and not signed out since.
+  bool get hasSession => (accessToken ?? '').isNotEmpty;
+
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
   }) async {
     await CashHelper.put(key: _accessTokenKey, value: accessToken);
     await CashHelper.put(key: _refreshTokenKey, value: refreshToken);
+  }
+
+  Future<void> clear() async {
+    await CashHelper.remove(key: _accessTokenKey);
+    await CashHelper.remove(key: _refreshTokenKey);
   }
 }

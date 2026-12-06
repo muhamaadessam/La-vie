@@ -12,11 +12,11 @@ class Injection {
   Injection._();
 
   static final ApiClient _apiClient = ApiClient();
-  static final TokenStorage _tokenStorage = TokenStorage();
+  static final TokenStorage tokenStorage = TokenStorage();
 
   static final AuthRepository _authRepository = AuthRepositoryImpl(
     remote: AuthRemoteDataSource(_apiClient),
-    tokenStorage: _tokenStorage,
+    tokenStorage: tokenStorage,
   );
 
   static final SignInUseCase signIn = SignInUseCase(_authRepository);
